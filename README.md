@@ -2,6 +2,44 @@
 
 基于粤拼 <sup>[1,2]</sup> 的自改粤语拼音方案。自制 Rime 输入方案、启用可以参考 [3,4]。简单粤语入门见 [introduction.html](introduction.html)（浏览器打开）。
 
+# 安装 / Installation
+
+由于 rytphings.chars.dict.yaml 由 [scripts/cvt-jyut6ping3-rytphings.py](scripts/cvt-jyut6ping3-rytphings.py) 生成
+(见 [生成码表 / Dictionary Generation](#生成码表--dictionary-generation))，
+并被 [.gitignore](.gitignore) 忽略，
+故**不**能直接用 Rime 自带的 Rime package installer 基于 `iTomxy/rytphings` 安装。
+步骤：
+1. [生成码表](#生成码表--dictionary-generation) 并复制所有 yaml 文件到 Rime 目录，
+如 Windows 是 %APPDATA%/Rime/。
+参考 [scripts/install.bat](scripts/install.bat)。
+2. 修改 Rime 目录下的 [default.custom.yaml](configuration/default.custom.yaml)
+（如无，自己创建此文件），
+重写 `patch/schema_list`：在原本基础上加 `- {schema: rytphings}`
+（「原本基础」的 schema_list 可见于 Rime 目录下的 default.custom.yaml 或 build/default.yaml）
+3. 重新部署，见 [scripts](scripts/)/deploy.{[bat](scripts/deploy.bat),[ps1](scripts/deploy.ps1),[sh](scripts/deploy.sh)}。
+
+## 生成码表 / Dictionary Generation
+
+码表（*\*.dict.yaml*）基于 [2] 的文件生成：
+
+```shell
+python scripts/cvt-jyut6ping3-rytphings.py
+```
+
+下载/clone [2]，用 `--jyut6ping3-dir` 参数指定位置：
+
+```shell
+python cvt-jyut6ping3-rytphings.py --jyut6ping3-dir <某路径>/rime-cantonese
+```
+
+现时默认只会转换 [2] 中 *jyut6ping3.chars.dict.yaml* 这一个文件，即单字的码表。想转换更多，可以用 `--dict-files` 指定：
+
+```shell
+python cvt-jyut6ping3-rytphings.py \
+    --jyut6ping3-dir <某路径>/rime-cantonese \
+    --dict-files jyut6ping3.chars.dict.yaml others.dict.yaml
+```
+
 # 方案简述 / The Scheme
 
 改编动机是将声调「还原」回由声母清浊、后缀派生表达的形式：中古四声的来源是上古后缀 <sup>[5]</sup>，阴阳调的来源是声母清浊。所以总体的设计是：
@@ -59,37 +97,6 @@
 | - | - | - | - | - |
 | 陰 | 巴 paa | 把 paaq | 霸 paas | 不 pat / 八 paad |
 | 陽 | 麻 maa | 馬 maaq | 罵 maas | 襪 mat |
-
-
-# 生成码表 / Dictionary Generation
-
-码表（*\*.dict.yaml*）基于 [2] 的文件生成。
-
-```shell
-git submodule update --init --recursive
-git submodule update --remote
-```
-
-```shell
-python cvt-jyut6ping3-rytphings.py
-```
-
-下载 [2]，用 `--jyut6ping3-dir` 参数指定位置：
-
-```shell
-python cvt-jyut6ping3-rytphings.py --jyut6ping3-dir <某路径>/rime-cantonese
-```
-
-现时默认只会转换 [2] 中 *jyut6ping3.chars.dict.yaml* 这一个文件，即单字的码表。想转换更多，可以用 `--dict-files` 指定：
-
-```shell
-python cvt-jyut6ping3-rytphings.py --dict-files \
-    jyut6ping3.chars.dict.yaml \
-    jyut6ping3.words.dict.yaml \
-    jyut6ping3.phrase.dict.yaml \
-    jyut6ping3.lettered.dict.yaml \
-    jyut6ping3.maps.dict.yaml
-```
 
 # 更新 / Updates
 
